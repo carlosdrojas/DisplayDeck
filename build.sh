@@ -12,7 +12,6 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/DisplayDeck "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/"
-cp Resources/TileSafari.applescript "$APP/Contents/Resources/"
 codesign --force --deep --sign - "$APP"
 echo "Built $APP"
 if [[ "${1:-}" == "--install" ]]; then

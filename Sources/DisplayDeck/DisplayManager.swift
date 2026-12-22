@@ -75,6 +75,7 @@ final class DisplayManager: ObservableObject {
             let found = DDCDiscovery.discover(displays: ids)
             ddc = found.channels
             for (id, n) in found.names where nameCache[id] == nil { nameCache[id] = n }
+            recoverIfNoScreen()
         }
 
         // A display we disconnected that is back online is no longer disconnected.
@@ -178,17 +179,37 @@ final class DisplayManager: ObservableObject {
     }
 
     func reconnectAll() {
-        let ids = Array(disconnected.keys)
-        guard !ids.isEmpty else { return }
-        // Keep the list if this fails, so the displays can still be reconnected later.
-        if configure(.forSession, { cfg in
-            for id in ids { _ = DD_ConfigureDisplayEnabled(cfg, id, true) }
-            return .success
-        }) {
-            disconnected.removeAll()
-            persistDisconnected()
+        guard !disconnected.isEmpty else { return }
+        // One transaction per display, so one failure can't block the others. Displays that
+        // fail stay in the list and can be tried again.
+        var failed: [String] = []
+        for (id, name) in disconnected {
+            if configure(.forSession, { DD_ConfigureDisplayEnabled($0, id, true) }) { disconnected[id] = nil }
+            else { failed.append(name) }
         }
+        persistDisconnected()
+        if !failed.isEmpty { lastError = "Couldn't reconnect \(failed.sorted().joined(separator: ", "))." }
         refresh()
+    }
+
+    /// True if a real (not virtual) display is online.
+    private func hasPhysicalDisplay() -> Bool {
+        var count: UInt32 = 0
+        CGGetOnlineDisplayList(0, nil, &count)
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        CGGetOnlineDisplayList(count, &ids, &count)
+        return ids.prefix(Int(count)).contains { virtualDisplays[$0] == nil && CGDisplayVendorNumber($0) != 0xDDDC }
+    }
+
+    /// If the last connected screen is unplugged, bring back the ones we turned off.
+    /// Waits first, because displays can drop out briefly during sleep, wake and mode changes.
+    private func recoverIfNoScreen(attemptsLeft: Int = 5) {
+        guard attemptsLeft > 0, !disconnected.isEmpty, !hasPhysicalDisplay() else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, !self.disconnected.isEmpty, !self.hasPhysicalDisplay() else { return }
+            self.reconnectAll()
+            self.recoverIfNoScreen(attemptsLeft: attemptsLeft - 1)
+        }
     }
 
     // MARK: - Modes, arrangement, rotation

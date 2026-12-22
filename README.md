@@ -35,9 +35,6 @@ This builds the app on your Mac, puts it in `/Applications` and opens it. Run it
 | :-- | :-- |
 | ⌃⌥⌘R | Reconnect every display and reset colors |
 | ⌃⌥⌘↑ / ⌃⌥⌘↓ | Brightness of the display under the pointer |
-| ⌃⌥⌘6 | Tile Safari windows in a 3×2 grid on the display under the pointer |
-
-The Safari shortcut moves extra tabs into their own windows to fill the grid. macOS asks for permission the first time you use it.
 
 ## Troubleshooting
 

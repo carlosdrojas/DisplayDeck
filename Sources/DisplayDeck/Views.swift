@@ -300,7 +300,7 @@ struct FooterView: View {
                 catch { mgr.lastError = "Launch at login failed: \(error.localizedDescription)" }
             }))
             Toggle("Reconnect displays when quitting", isOn: $reconnectOnQuit)
-            Text("⌃⌥⌘R reconnect all · ⌃⌥⌘↑/↓ brightness under pointer\n⌃⌥⌘6 tile Safari in sixths under pointer")
+            Text("⌃⌥⌘R reconnect all · ⌃⌥⌘↑/↓ brightness under pointer")
                 .font(.caption2).foregroundStyle(.tertiary)
             HStack {
                 Button("Reconnect All") { mgr.reconnectAll() }

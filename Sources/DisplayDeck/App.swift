@@ -32,10 +32,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DisplayManager.shared.resetColors()
             }
         }
-        // ⌃⌥⌘6 — tile Safari into sixths on the display under the pointer.
-        HotKeys.register(keyCode: kVK_ANSI_6, modifiers: mods) {
-            Task { @MainActor in SafariTiler.tile() }
-        }
         // ⌃⌥⌘↑ / ↓ — brightness of the display under the pointer.
         HotKeys.register(keyCode: kVK_UpArrow, modifiers: mods) {
             Task { @MainActor in DisplayManager.shared.adjustBrightnessUnderCursor(by: 0.0625) }
