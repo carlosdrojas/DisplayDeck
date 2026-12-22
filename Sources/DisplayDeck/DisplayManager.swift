@@ -127,8 +127,6 @@ final class DisplayManager: ObservableObject {
         UserDefaults.standard.set(dict, forKey: "disconnected")
     }
 
-    var activeDisplayCount: Int { displays.filter { $0.isConnected && $0.mirrorOf == nil && !$0.isVirtual }.count }
-
     func display(_ id: CGDirectDisplayID) -> DisplayItem? { displays.first { $0.id == id } }
 
     // MARK: - Configuration helper
@@ -156,8 +154,11 @@ final class DisplayManager: ObservableObject {
         if !on {
             guard let item = display(id) else { return }
             let isPrimaryActive = item.mirrorOf == nil && !item.isVirtual
-            if isPrimaryActive && activeDisplayCount <= 1 {
-                lastError = "Can't disconnect your only active display."
+            let othersVisible = displays.contains {
+                $0.id != id && $0.isConnected && $0.mirrorOf == nil && !$0.isVirtual && !blackedOut.contains($0.id)
+            }
+            if isPrimaryActive && !othersVisible {
+                lastError = "Can't disconnect your only visible display."
                 return
             }
             if let twin = hiDPITwins[id] { disableHiDPI(id); _ = twin }
@@ -179,12 +180,14 @@ final class DisplayManager: ObservableObject {
     func reconnectAll() {
         let ids = Array(disconnected.keys)
         guard !ids.isEmpty else { return }
-        configure(.forSession) { cfg in
+        // Keep the list if this fails, so the displays can still be reconnected later.
+        if configure(.forSession, { cfg in
             for id in ids { _ = DD_ConfigureDisplayEnabled(cfg, id, true) }
             return .success
+        }) {
+            disconnected.removeAll()
+            persistDisconnected()
         }
-        disconnected.removeAll()
-        persistDisconnected()
         refresh()
     }
 

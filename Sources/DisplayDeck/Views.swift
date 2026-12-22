@@ -1,11 +1,15 @@
 import SwiftUI
 import CoreGraphics
 
+/// In recent SDKs `@State` is a macro whose plugin only ships with full Xcode. Naming the property
+/// wrapper type directly lets the app build with just the command line tools.
+typealias ViewState<Value> = SwiftUI.State<Value>
+
 struct PanelView: View {
     @EnvironmentObject var mgr: DisplayManager
     @AppStorage("reconnectOnQuit") private var reconnectOnQuit = true
-    @State private var launchAtLogin = LaunchAtLogin.isEnabled
-    @State private var contentHeight: CGFloat = 300
+    @ViewState private var launchAtLogin = LaunchAtLogin.isEnabled
+    @ViewState private var contentHeight: CGFloat = 300
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -52,7 +56,7 @@ struct PanelView: View {
 struct DisplayCard: View {
     @EnvironmentObject var mgr: DisplayManager
     let item: DisplayItem
-    @State private var expanded = false
+    @ViewState private var expanded = false
 
     private var connected: Binding<Bool> {
         Binding(get: { item.isConnected }, set: { mgr.setConnected(item.id, $0) })

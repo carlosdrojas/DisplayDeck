@@ -4,7 +4,7 @@
 <dict>
     <key>CFBundleName</key><string>DisplayDeck</string>
     <key>CFBundleDisplayName</key><string>DisplayDeck</string>
-    <key>CFBundleIdentifier</key><string>local.displaydeck</string>
+    <key>CFBundleIdentifier</key><string>io.github.carlosdrojas.displaydeck</string>
     <key>CFBundleExecutable</key><string>DisplayDeck</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
